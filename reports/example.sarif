@@ -1,0 +1,58 @@
+{
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "warning",
+          "message": {
+            "text": "Decision 1. The eligible slots cannot cover all competing cases"
+          },
+          "properties": {
+            "decision": "hold",
+            "reference": "7efb86216b4d9b848fd67358362353c99b47972b6b52eb16eee38be8ab567eff",
+            "risk": 55
+          },
+          "ruleId": "R2"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "relief-window",
+          "rules": [
+            {
+              "id": "R1",
+              "shortDescription": {
+                "text": "No eligible responder can finish before the deadline"
+              }
+            },
+            {
+              "id": "R2",
+              "shortDescription": {
+                "text": "The eligible slots cannot cover all competing cases"
+              }
+            },
+            {
+              "id": "R3",
+              "shortDescription": {
+                "text": "The case set, roster or approval changed"
+              }
+            },
+            {
+              "id": "R4",
+              "shortDescription": {
+                "text": "The handover or evidence window has expired"
+              }
+            },
+            {
+              "id": "R5",
+              "shortDescription": {
+                "text": "Required coverage evidence is missing or incomplete"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

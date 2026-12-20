@@ -1,0 +1,29 @@
+{
+  "captured": 1800000000,
+  "complete": true,
+  "people": [
+    {
+      "actor": "avery",
+      "clearance": 2,
+      "queues": [
+        "cloud",
+        "identity"
+      ],
+      "shift_end": 1800009000,
+      "shift_start": 1800001740,
+      "valid_until": 1800009000
+    },
+    {
+      "actor": "sam",
+      "clearance": 1,
+      "queues": [
+        "cloud"
+      ],
+      "shift_end": 1800009000,
+      "shift_start": 1800001740,
+      "valid_until": 1800009000
+    }
+  ],
+  "team": "support",
+  "window": 1800001800
+}

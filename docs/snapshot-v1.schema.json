@@ -1,0 +1,233 @@
+{
+  "$defs": {
+    "Case": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "triage",
+            "containment",
+            "validation",
+            "communication",
+            "escalation"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "case": {
+          "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+          "title": "Case",
+          "type": "string"
+        },
+        "due": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 253402300799,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Due"
+        },
+        "prior": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prior"
+        },
+        "priority": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "queue": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Queue"
+        },
+        "tier": {
+          "anyOf": [
+            {
+              "maximum": 3,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tier"
+        },
+        "version": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "case",
+        "version",
+        "priority",
+        "queue",
+        "prior",
+        "due",
+        "tier",
+        "action"
+      ],
+      "title": "Case",
+      "type": "object"
+    },
+    "Responder": {
+      "additionalProperties": false,
+      "properties": {
+        "actor": {
+          "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+          "title": "Actor",
+          "type": "string"
+        },
+        "clearance": {
+          "anyOf": [
+            {
+              "maximum": 3,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Clearance"
+        },
+        "free": {
+          "anyOf": [
+            {
+              "items": {
+                "exclusiveMaximum": 8,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 8,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Free"
+        },
+        "queues": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Queues"
+        },
+        "valid_until": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 253402300799,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Valid Until"
+        }
+      },
+      "required": [
+        "actor",
+        "clearance",
+        "valid_until",
+        "queues",
+        "free"
+      ],
+      "title": "Responder",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "captured": {
+      "exclusiveMinimum": 0,
+      "maximum": 253402300799,
+      "title": "Captured",
+      "type": "integer"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/Case"
+      },
+      "maxItems": 512,
+      "title": "Cases",
+      "type": "array"
+    },
+    "complete": {
+      "title": "Complete",
+      "type": "boolean"
+    },
+    "responders": {
+      "items": {
+        "$ref": "#/$defs/Responder"
+      },
+      "maxItems": 96,
+      "title": "Responders",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "team": {
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+      "title": "Team",
+      "type": "string"
+    },
+    "window": {
+      "exclusiveMinimum": 0,
+      "maximum": 253402300799,
+      "title": "Window",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "team",
+    "window",
+    "captured",
+    "complete",
+    "cases",
+    "responders"
+  ],
+  "title": "Snapshot",
+  "type": "object"
+}

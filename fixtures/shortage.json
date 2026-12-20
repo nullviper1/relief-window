@@ -1,0 +1,52 @@
+{
+  "captured": 1800000000,
+  "cases": [
+    {
+      "action": "validation",
+      "case": "inc-104",
+      "due": 1800002700,
+      "prior": "old-watch",
+      "priority": 1,
+      "queue": "cloud",
+      "tier": 1,
+      "version": 6
+    },
+    {
+      "action": "validation",
+      "case": "inc-108",
+      "due": 1800002700,
+      "prior": "old-watch",
+      "priority": 1,
+      "queue": "identity",
+      "tier": 2,
+      "version": 6
+    }
+  ],
+  "complete": true,
+  "responders": [
+    {
+      "actor": "avery",
+      "clearance": 2,
+      "free": [
+        0
+      ],
+      "queues": [
+        "cloud",
+        "identity"
+      ],
+      "valid_until": 1800009000
+    },
+    {
+      "actor": "sam",
+      "clearance": 1,
+      "free": [],
+      "queues": [
+        "cloud"
+      ],
+      "valid_until": 1800009000
+    }
+  ],
+  "schema_version": "1",
+  "team": "support",
+  "window": 1800001800
+}

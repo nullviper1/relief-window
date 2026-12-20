@@ -1,0 +1,46 @@
+{
+  "assignments": [
+    {
+      "action": "validation",
+      "actor": "avery",
+      "case": "inc-104",
+      "due": 1800002700,
+      "finish": 1800002700,
+      "start": 1800001800,
+      "version": 6
+    }
+  ],
+  "decision": "hold",
+  "evaluated": 1800000000,
+  "historical": true,
+  "incomplete_roster": [],
+  "reference": "7efb86216b4d9b848fd67358362353c99b47972b6b52eb16eee38be8ab567eff",
+  "risk": 55,
+  "rules": [
+    "R2"
+  ],
+  "schema_version": "1",
+  "shortage": {
+    "cases": [
+      "inc-104",
+      "inc-108"
+    ],
+    "missing": 1,
+    "slots": [
+      {
+        "actor": "avery",
+        "index": 0
+      }
+    ]
+  },
+  "unplaced": [
+    {
+      "case": "inc-108",
+      "why": "competing_for_same_slots"
+    }
+  ],
+  "weights": {
+    "R2": 55
+  },
+  "window": 1800001800
+}

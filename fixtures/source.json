@@ -1,0 +1,17 @@
+{
+  "title": "Incident management process enriched event log",
+  "authors": [
+    "Claudio Amaral",
+    "Marcelo Fantinato",
+    "Sarajane Peres"
+  ],
+  "citation": "Amaral, C., Fantinato, M., & Peres, S. (2018). Incident management process enriched event log [Dataset]. UCI Machine Learning Repository.",
+  "url": "https://archive.ics.uci.edu/static/public/498/incident+management+process+enriched+event+log.zip",
+  "doi": "https://doi.org/10.24432/C57S4H",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "bytes": 2400214,
+  "sha256": "6294e29a311647306bfdfc85783f7df66517c197b9cd49aa5ee36ba9c525d1d6",
+  "member": "incident_event_log.csv",
+  "transformation": "Select eight operational fields, reconstruct retrospective shift windows, derive modeled deadlines and staffing, publish aggregate counts only."
+}
