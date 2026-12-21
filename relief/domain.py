@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Callable
 from typing import Any
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -70,6 +71,94 @@ def active(db: sqlite3.Connection, scope: tuple[str, str], role: str) -> set[str
     }
 
 
+def metrics(
+    db: sqlite3.Connection, scope: tuple[str, str], data: Json, now: int, recovering: bool
+) -> Json:
+    Model.model_validate(data)
+    counts = db.execute(
+        """SELECT count(*) AS pending, coalesce(sum(start+900<=?),0) AS late
+      FROM bookings WHERE tenant=? AND team=?""",
+        (now, *scope),
+    ).fetchone()
+    return {
+        "decision": "ok",
+        "pending_reviews": counts["pending"],
+        "overdue_slots": counts["late"],
+        "recovery_required": recovering,
+    }
+
+
+def commit(
+    db: sqlite3.Connection,
+    scope: tuple[str, str],
+    ref: str,
+    now: int,
+    state: str,
+    pos: Position,
+    packet: Snapshot,
+    request: Commit,
+    tasks: list[Json],
+    required: set[str],
+    eligible: set[str],
+    leader: str,
+    record: Callable[..., Json],
+) -> Json:
+    ident = (*scope, ref)
+    if state != "offered":
+        return hold("offer_not_live", ref)
+    if required != pos.accepted:
+        return hold("waiting_for_consent", ref, "R5")
+    if leader not in active(db, scope, "lead") or required - eligible:
+        return hold("authority_revoked", ref)
+    current = request.current
+    evaluation = recheck(packet, current, now)
+    if evaluation["decision"] != "ready" or current.captured <= pos.last:
+        if current.captured <= pos.last or "R4" in evaluation["rules"]:
+            return hold("readback_required", ref, "R4")
+        entry = record(
+            "invalidate", snapshot=current.pin(), changed=len(evaluation["changed_cases"])
+        )
+        return {**entry, **evaluation, "reference": ref, "reason": "refresh_and_reoffer"}
+    for task in tasks:
+        if db.execute(
+            """SELECT 1 FROM bookings WHERE tenant=? AND
+            ((actor=? AND start=?) OR item=?)""",
+            (scope[0], task["actor"], task["start"], task["case"]),
+        ).fetchone():
+            return hold("reservation_conflict", ref, "R2")
+    db.executemany(
+        "INSERT INTO bookings(tenant,team,reference,actor,item,start,window) VALUES(?,?,?,?,?,?,?)",
+        [(*ident, t["actor"], t["case"], t["start"], packet.window) for t in tasks],
+    )
+    return record("commit", snapshot=current.pin(), captured=current.captured, count=len(tasks))
+
+
+def close_case(
+    db: sqlite3.Connection,
+    scope: tuple[str, str],
+    ref: str,
+    now: int,
+    who: str,
+    op: str,
+    pos: Position,
+    pending: list[Json],
+    request: Evidence,
+    record: Callable[..., Json],
+) -> Json:
+    ident = (*scope, ref)
+    item = next((a for a in pending if a["case"] == request.case), None)
+    if pos.phase != "commit" or not item or (who != item["actor"] and op != "escalate"):
+        return {"decision": "refused"}
+    if op == "finish" and now < item["start"]:
+        return hold("review_not_started", ref, "R4")
+    if not db.execute(
+        "DELETE FROM bookings WHERE tenant=? AND team=? AND reference=? AND item=?",
+        (*ident, request.case),
+    ).rowcount:
+        return hold("missing_booking", ref, "R5")
+    return record(op, case=request.case, proof=request.proof, late=now > item["finish"])
+
+
 def dispatch(
     db: sqlite3.Connection,
     user: sqlite3.Row,
@@ -100,18 +189,7 @@ def dispatch(
     if recovering and op not in {"timeline", "metrics"}:
         return hold("recovery_required")
     if op == "metrics":
-        Model.model_validate(data)
-        counts = db.execute(
-            """SELECT count(*) AS pending, coalesce(sum(start+900<=?),0) AS late
-          FROM bookings WHERE tenant=? AND team=?""",
-            (now, *scope),
-        ).fetchone()
-        return {
-            "decision": "ok",
-            "pending_reviews": counts["pending"],
-            "overdue_slots": counts["late"],
-            "recovery_required": recovering,
-        }
+        return metrics(db, scope, data, now, recovering)
     pos = Position()
     if op == "offer":
         packet = Snapshot.model_validate(data)
@@ -239,45 +317,23 @@ def dispatch(
             return hold("not_withdrawable", ref)
         return record("withdraw")
     if op == "commit" and isinstance(request, Commit):
-        if state != "offered":
-            return hold("offer_not_live", ref)
-        if required != pos.accepted:
-            return hold("waiting_for_consent", ref, "R5")
-        if leader not in active(db, scope, "lead") or required - eligible:
-            return hold("authority_revoked", ref)
-        current = request.current
-        evaluation = recheck(packet, current, now)
-        if evaluation["decision"] != "ready" or current.captured <= pos.last:
-            if current.captured <= pos.last or "R4" in evaluation["rules"]:
-                return hold("readback_required", ref, "R4")
-            entry = record(
-                "invalidate", snapshot=current.pin(), changed=len(evaluation["changed_cases"])
-            )
-            return {**entry, **evaluation, "reference": ref, "reason": "refresh_and_reoffer"}
-        for task in tasks:
-            if db.execute(
-                """SELECT 1 FROM bookings WHERE tenant=? AND
-                ((actor=? AND start=?) OR item=?)""",
-                (scope[0], task["actor"], task["start"], task["case"]),
-            ).fetchone():
-                return hold("reservation_conflict", ref, "R2")
-        db.executemany(
-            "INSERT INTO bookings(tenant,team,reference,actor,item,start,window) VALUES(?,?,?,?,?,?,?)",
-            [(*ident, t["actor"], t["case"], t["start"], packet.window) for t in tasks],
+        return commit(
+            db,
+            scope,
+            ref,
+            now,
+            state,
+            pos,
+            packet,
+            request,
+            tasks,
+            required,
+            eligible,
+            leader,
+            record,
         )
-        return record("commit", snapshot=current.pin(), captured=current.captured, count=len(tasks))
     if op in {"finish", "escalate"} and isinstance(request, Evidence):
-        item = next((a for a in pending if a["case"] == request.case), None)
-        if pos.phase != "commit" or not item or (who != item["actor"] and op != "escalate"):
-            return {"decision": "refused"}
-        if op == "finish" and now < item["start"]:
-            return hold("review_not_started", ref, "R4")
-        if not db.execute(
-            "DELETE FROM bookings WHERE tenant=? AND team=? AND reference=? AND item=?",
-            (*ident, request.case),
-        ).rowcount:
-            return hold("missing_booking", ref, "R5")
-        return record(op, case=request.case, proof=request.proof, late=now > item["finish"])
+        return close_case(db, scope, ref, now, who, op, pos, pending, request, record)
     mine = [a for a in tasks if a["actor"] == who]
     if not mine:
         return {"decision": "refused"}

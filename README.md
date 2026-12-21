@@ -1,5 +1,7 @@
 # Relief Window
 
+[![CI](https://github.com/nullviper1/relief-window/actions/workflows/ci.yml/badge.svg)](https://github.com/nullviper1/relief-window/actions/workflows/ci.yml)
+
 **Can the incoming shift review every open incident before its next deadline?**
 
 Two reviews are due at 08:45. Avery can take either. Sam can only take cloud. Sending cloud to Avery first leaves identity uncovered. Relief Window assigns Sam to cloud and Avery to identity. If Sam becomes busy, it shows exactly which commitments compete for the last eligible slot.
@@ -7,6 +9,10 @@ Two reviews are due at 08:45. Avery can take either. Sam can only take cloud. Se
 A local scheduler and signed handover log for SOC leads, incident commanders and managed response teams. It works from a limited ticket export and free/busy data. It never updates the ticket system, contacts responders or runs response actions.
 
 [Download v1.0.0](https://github.com/nullviper1/relief-window/releases/tag/v1.0.0) · [Operator guide](docs/operations.md) · [Evidence and limits](docs/benchmark.md) · [Upgrades](docs/maintenance.md)
+
+![Relief Window demo showing the handover assignment and the shortage case](docs/demo.png)
+
+*Drawn from the real output of `relief-window demo`.*
 
 ## Try it offline
 
